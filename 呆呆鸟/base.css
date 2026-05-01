@@ -1,0 +1,566 @@
+/* base.css (修改后) */
+
+/* ============================================================
+   【0. 全局盒模型设置 - 这是新加的】
+   ============================================================ */
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    /* 1. 强制锁定位置 */
+    position: fixed; 
+    top: 0;
+    left: 0;
+    width: 100%;
+    
+    /* 2. 核心修改：适配安卓高度的关键 */
+    height: 100%;      /* 备用方案 */
+    height: 100vh;     /* 备用方案 */
+    height: 100dvh;    /* 👈 动态视口高度：自动扣除安卓导航栏 */
+    
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+
+    /* 3. 禁止 iOS 和安卓的默认回弹与缩放 */
+    -webkit-overflow-scrolling: none; 
+    overscroll-behavior: none;
+    touch-action: none; /* 👈 解决安卓无法滑动选择的重要属性 */
+}
+
+/* ============================================================
+   【1. 字体引入】
+   ============================================================ */
+@font-face {
+    font-family: 'InsFont';
+    src: url('https://raw.githubusercontent.com/1687216166Pat/wohuipinhao/main/AaPoSuiDeNiWoHuiPinHao-2.ttf') format('truetype');
+    font-display: swap;
+}
+
+/* ============================================================
+   【2. 变量定义 (主题系统)】
+   ============================================================ */
+:root { 
+    /* 尺寸与安全区 */
+    --ios-radius: 24px; 
+    --app-radius: 16px; 
+    --safe-top: max(env(safe-area-inset-top), 44px); 
+    --safe-bottom: max(env(safe-area-inset-bottom), 20px); 
+
+    /* === 浅色模式变量 (默认) === */
+    --ios-blue: #007AFF; 
+    --ios-green: #34C759; 
+    
+    --bg-body: #f2f2f7;          /* App 背景灰 */
+    --bg-card: #ffffff;          /* 卡片/列表背景白 */
+    --bg-header: rgba(255,255,255,0.85); /* 顶部栏半透明 */
+    --bg-input: #e3e3e8;         /* 输入框背景 */
+    
+    /* 组件背景：浅色模式下稍微白一点，增加可见度 */
+    --bg-widget: rgba(255, 255, 255, 0.25); 
+    --bg-dock: rgba(255,255,255,0.35);  /* Dock栏背景 */
+    
+    --text-primary: #000000;     /* 主文字 */
+    --text-secondary: #8e8e93;   /* 次要文字 */
+    --separator: #c6c6c8;        /* 分割线 */
+    
+    --wallpaper-dim: 0;          /* 壁纸遮罩透明度 */
+    --icon-brightness: 1;        /* 图标亮度 (1=原色) */
+    
+    --msg-me-bg: #1a1a1a;        --msg-me-text: #fff;
+    --msg-friend-bg: #fff;
+}
+
+/* === 🌑 深色模式 (Dark Mode) === */
+/* 当 body 标签上有 dark-mode 类时，下面的变量会覆盖上面的 */
+body.dark-mode {
+    /* 1. 背景色：按你的要求，使用高级深灰，不傻黑 */
+    --bg-body: #121212;          /* 主背景 */
+    --bg-card: #1C1C1E;          /* 卡片背景 (比背景稍亮，体现层级) */
+    --bg-header: rgba(28,28,30,0.85); /* 顶部栏深色半透明 */
+    --bg-input: #2C2C2E;         /* 输入框深灰 */
+    
+    /* 2. 组件背景：深色模式下，小组件要是深色的半透明 */
+    --bg-widget: rgba(40, 40, 40, 0.6); 
+    --bg-dock: rgba(40, 40, 40, 0.5);   /* Dock栏深色背景 */
+
+    /* 3. 文字色：按你的要求，柔和灰白 */
+    --text-primary: #E0E0E0;     /* 不刺眼的白 */
+    --text-secondary: #A0A0A0;   /* 次要文字 */
+    
+    /* 4. 分隔线：按你的要求，深灰色 */
+    --separator: #2A2A2A;        
+    
+    /* 5. 额外细节 */
+    --wallpaper-dim: 0.4;        /* 让壁纸变暗一点，护眼 */
+    --icon-brightness: 0.9;      /* 图标稍微压暗一点点 */
+    
+    /* 聊天气泡适配 */
+    --msg-me-bg: #0A84FF;        /* 自己发的消息变成蓝色 */
+    --msg-me-text: #fff;
+    --msg-friend-bg: #2C2C2E;    /* 对方发的消息变成深灰 */
+}
+
+body.dark-mode {
+    /* 1. 背景色：不再是死黑，而是高级灰黑 */
+    --bg-body: #121212;
+    --bg-card: #1C1C1E; /* 卡片稍微亮一点，体现层次感 */
+    --bg-input: #2C2C2E;
+    
+    /* 2. 文字色：不再是刺眼的纯白，而是柔和的灰白 */
+    --text-primary: #E0E0E0;
+    --text-secondary: #A0A0A0;
+    
+    /* 3. 分隔线：深灰色，隐约可见 */
+    --border-color: #2A2A2A;
+    
+    /* 其他变量保持不变 */
+    --ios-blue: #0A84FF;
+    --ios-green: #30D158;
+    --ios-red: #FF453A;
+    --mask-bg: rgba(0,0,0,0.6);
+}
+
+/* ============================================================
+   【修复：打勾按钮错位 & 时间选择器样式】
+   ============================================================ */
+/* 修复打勾圆圈内部对齐问题 */
+.radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--text-secondary);
+    display: flex;            /* 关键：弹性布局 */
+    align-items: center;      /* 关键：垂直居中 */
+    justify-content: center;  /* 关键：水平居中 */
+    color: transparent;       /* 默认不显示勾 */
+    font-size: 14px;
+}
+
+/* 选中状态 */
+.list-row.active .radio-circle,
+.mode-option.active .radio-circle {
+    border-color: var(--ios-blue);
+    background: transparent;
+    color: var(--ios-blue);   /* 选中后显示蓝色的勾 */
+}
+
+/* 选中后显示勾勾符号 */
+.list-row.active .radio-circle::after,
+.mode-option.active .radio-circle::after {
+    content: '✔';
+    font-weight: bold;
+}
+
+/* 新增：时间选择器样式（让它看起来像普通文字，但能点） */
+.time-picker-input {
+    background: transparent;
+    border: none;
+    color: var(--ios-blue);
+    font-size: 17px;
+    font-family: inherit;
+    text-align: right;
+    outline: none;
+    cursor: pointer;
+}
+/* 去掉时间选择器的小钟表图标（为了美观） */
+.time-picker-input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+
+/* ============================================================
+   【修复：打勾按钮错位 & 时间选择器样式】
+   ============================================================ */
+/* 修复打勾圆圈内部对齐问题 */
+.radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--text-secondary);
+    display: flex;            /* 关键：弹性布局 */
+    align-items: center;      /* 关键：垂直居中 */
+    justify-content: center;  /* 关键：水平居中 */
+    color: transparent;       /* 默认不显示勾 */
+    font-size: 14px;
+}
+
+/* 选中状态 */
+.list-row.active .radio-circle,
+.mode-option.active .radio-circle {
+    border-color: var(--ios-blue);
+    background: transparent;
+    color: var(--ios-blue);   /* 选中后显示蓝色的勾 */
+}
+
+/* 选中后显示勾勾符号 */
+.list-row.active .radio-circle::after,
+.mode-option.active .radio-circle::after {
+    content: '✔';
+    font-weight: bold;
+}
+
+/* 新增：时间选择器样式（让它看起来像普通文字，但能点） */
+.time-picker-input {
+    background: transparent;
+    border: none;
+    color: var(--ios-blue);
+    font-size: 17px;
+    font-family: inherit;
+    text-align: right;
+    outline: none;
+    cursor: pointer;
+}
+/* 去掉时间选择器的小钟表图标（为了美观） */
+.time-picker-input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+
+/* ============================================================
+   【修复：打勾按钮错位 & 时间选择器样式】
+   ============================================================ */
+/* 修复打勾圆圈内部对齐问题 */
+.radio-circle {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--text-secondary);
+    display: flex;            /* 关键：弹性布局 */
+    align-items: center;      /* 关键：垂直居中 */
+    justify-content: center;  /* 关键：水平居中 */
+    color: transparent;       /* 默认不显示勾 */
+    font-size: 14px;
+}
+
+/* 选中状态 */
+.list-row.active .radio-circle,
+.mode-option.active .radio-circle {
+    border-color: var(--ios-blue);
+    background: transparent;
+    color: var(--ios-blue);   /* 选中后显示蓝色的勾 */
+}
+
+/* 选中后显示勾勾符号 */
+.list-row.active .radio-circle::after,
+.mode-option.active .radio-circle::after {
+    content: '✔';
+    font-weight: bold;
+}
+
+/* 新增：时间选择器样式（让它看起来像普通文字，但能点） */
+.time-picker-input {
+    background: transparent;
+    border: none;
+    color: var(--ios-blue);
+    font-size: 17px;
+    font-family: inherit;
+    text-align: right;
+    outline: none;
+    cursor: pointer;
+}
+/* 去掉时间选择器的小钟表图标（为了美观） */
+.time-picker-input::-webkit-calendar-picker-indicator {
+    display: none;
+}
+
+
+/* ============================================================
+   【3. 重置与基础样式】
+   ============================================================ */
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'InsFont', -apple-system, sans-serif; 
+    user-select: none; 
+    -webkit-tap-highlight-color: transparent; 
+}
+
+body { 
+    background-color: #000; 
+    display: flex; 
+    justify-content: center; 
+    align-items: center; 
+    height: 100vh; 
+    width: 100vw; 
+    overflow: hidden; 
+}
+
+/* ============================================================
+   【4. 核心布局】
+   ============================================================ */
+/* ============================================================
+   【最终版】 .iphone-screen 样式
+   ============================================================ */
+
+/* 这是基础样式，在所有屏幕尺寸下都生效 */
+.iphone-screen {
+    /* --- 核心布局和尺寸 --- */
+    position: relative;
+    width: 100%;
+    /* 修改：强制使用视口高度，解决全屏模式下的高度计算问题 */
+    height: 100vh; 
+    margin: 0 auto; 
+    display: flex;
+    flex-direction: column;
+    
+    /* --- 溢出控制 --- */
+    overflow: hidden; 
+
+    /* --- 背景和外观 --- */
+    /* 确保背景图覆盖整个屏幕，包括安全区域 */
+    background: url('https://raw.githubusercontent.com/1687216166Pat/photo/main/IMG_4016.jpeg') center/cover no-repeat;
+    color: var(--text-primary);
+    
+    /* --- 安全区域适配 --- */
+    /* 解决底部黑边：自动留出底部横条高度 */
+    padding-bottom: env(safe-area-inset-bottom);
+    /* 解决顶部重合预留：如果你想简单粗暴解决重合，可以取消下面这行的注释 */
+    /* padding-top: env(safe-area-inset-top); */
+    
+    box-sizing: border-box; /* 必须加这一行，防止 padding 撑开容器 */
+    
+    /* --- 动画效果 --- */
+    transition: all 0.3s ease;
+}
+
+
+/* 壁纸压暗遮罩 (保持不变，很完美) */
+.iphone-screen::after {
+    content: ''; 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    background: black; 
+    opacity: var(--wallpaper-dim); 
+    pointer-events: none;
+    transition: opacity 0.5s ease; 
+    z-index: -1; /* ✅ 优化：建议设为-1，确保它在所有内容之后 */
+}
+
+/* ============================================================
+   【最终版】 桌面端模拟器样式
+   ============================================================ */
+
+/* 这段样式只在屏幕宽度大于等于 500px 时生效 (比如电脑) */
+@media (min-width: 500px) { 
+    .iphone-screen { 
+        /* --- 覆盖尺寸，变成固定大小的模拟器 --- */
+        width: 375px; 
+        height: 812px; 
+        
+        /* --- 添加模拟器外观 --- */
+        border-radius: 45px; 
+        box-shadow: 0 0 0 12px #222, 0 20px 50px rgba(0,0,0,0.4); /* 添加了更逼真的阴影 */
+    } 
+}
+
+/* 2. 修正大主管 #iphone 的位置和高度 */
+/* base.css */
+
+#iphone {
+    /* 1. 强制固定定位：防止安卓端因地址栏抖动 */
+    position: fixed;      
+    top: 0;
+    left: 0;
+    width: 100%;
+    
+    /* 2. 动态高度适配：解决安卓底部遮挡的核心 */
+    height: 100%; 
+    height: 100dvh; 
+    
+    /* 3. 剪裁与层级 */
+    overflow: hidden !important; 
+    margin: 0;
+    padding: 0;
+    z-index: 1;
+    
+    /* 4. 垂直布局：确保状态栏、主屏、Dock 顺序排列 */
+    display: flex;
+    flex-direction: column; 
+ /* 👈 记得这个结束括号一定要有 */
+
+    /* 确保背景壁纸逻辑依然生效 */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+/* 3. 保持你原本的壁纸逻辑不变 */
+#iphone.mode-ios {
+    background-image: url('https://raw.githubusercontent.com/1687216166Pat/photo/main/IMG_4017.jpeg') !important;
+    transition: background 0.5s ease;
+}
+/* 启动页容器 */
+#startup-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #FAFAFA; /* 极浅奶油白 */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100000; /* 确保在最顶层 */
+    transition: opacity 0.8s ease-out; /* 消失时的平滑淡出 */
+}
+
+.startup-content {
+    text-align: center;
+    width: 220px;
+}
+
+/* 花体字样式 */
+.re-phone-logo {
+    font-family: 'Dancing Script', cursive;
+    font-size: 48px;
+    color: #444;
+    margin-bottom: 50px; /* 下两行的距离 */
+    opacity: 0;
+    transform: translateY(10px);
+    animation: logoFadeIn 1s forwards 0.3s; /* 文字优雅浮现 */
+}
+
+@keyframes logoFadeIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 进度条区域 */
+.progress-wrapper {
+    position: relative;
+    width: 100%;
+    height: 2px;
+    display: flex;
+    align-items: center;
+}
+
+.progress-line {
+    width: 100%;
+    height: 1px;
+    background-color: #E0E0E0; /* 极细的灰色直线 */
+}
+
+/* 弹性空心小球 */
+.progress-ball {
+    position: absolute;
+    left: 0%; /* 起点 */
+    width: 14px;
+    height: 14px;
+    background-color: #FAFAFA; /* 内部填充奶油白 */
+    border: 2px solid #FFB6C1; /* 粉色空心边框 */
+    border-radius: 50%;
+    transform: translateX(-50%);
+    
+    /* 核心：三次贝塞尔曲线实现弹性回弹 (Over-shoot) */
+    transition: left 2.2s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+    z-index: 10;
+}
+
+/* 消失状态 */
+.startup-hidden {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+/* --- 安卓模式专属状态栏样式 --- */
+
+/* 1. 默认隐藏那些小红心（iOS模式不显示） */
+.android-only-heart, .battery-heart {
+    display: none;
+}
+
+/* 2. 当处于安卓模式时，开启粉红主题 */
+.mode-android .status-bar {
+    color: #FFB6C1; /* 文字变粉色 */
+}
+
+/* 显示心心 */
+.mode-android .android-only-heart {
+    display: inline-block;
+    margin-left: 3px;
+    font-size: 12px;
+}
+
+.mode-android .battery-heart {
+    display: block;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%); /* 居中 */
+    font-size: 8px;
+    z-index: 10; /* 确保在电量填充层上面 */
+}
+
+/* 3. 信号条变粉色 */
+.mode-android .sb-signal .bar.active {
+    background-color: #FFB6C1 !important;
+}
+
+/* 4. WiFi 变粉色 */
+.mode-android .sb-wifi svg {
+    fill: #FFB6C1 !important;
+}
+
+/* 5. 电池外壳和电量填充变粉色 */
+.mode-android .sb-battery {
+    border-color: #FFB6C1 !important;
+}
+
+.mode-android .sb-bat-level {
+    background-color: #FFB6C1 !important;
+}
+
+/* 6. 电池正极小头也要变粉色 */
+.mode-android .sb-battery::after {
+    background-color: #FFB6C1 !important;
+}
+/* --- 1. 手机屏幕主体 --- */
+.iphone-screen {
+    position: relative;
+    width: 100%;
+    height: 100%; 
+    display: flex;
+    flex-direction: column; /* 纵向排列：状态栏 -> 分页 -> Dock */
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+}
+
+/* --- 2. 分页容器（中间层） --- */
+.pages-container {
+    display: flex;          /* 横向排列 Page 1, 2, 3 */
+    flex: 1;                /* 【关键】自动填充状态栏和Dock之间的所有剩余空间 */
+    width: 300%;            /* 三页的总宽 */
+    transition: transform 0.3s ease-out;
+    /* 删掉之前的 height: 100%，让 flex: 1 起作用 */
+}
+
+/* --- 3. 每一页的独立空间 --- */
+.pages-container > div {
+    width: 33.3333%;        /* 每一页占屏幕宽度的 100% */
+    height: 100%;           /* 这里的 100% 是相对于父级 flex: 1 的高度 */
+    flex-shrink: 0;         /* 绝对禁止被挤压 */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px;          /* 给内部留点空隙 */
+    box-sizing: border-box;
+    overflow: hidden;       /* 内部乱了也不影响外部 */
+}
+
+/* --- 4. Dock 栏（底部层） --- */
+.dock {
+    /* 确保你的 dock 类名是这个，如果不是请修改 */
+    height: 90px;           /* 固定 Dock 的高度 */
+    width: 90%;
+    margin: 0 auto 15px auto; /* 居中并距离底部一点距离 */
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 30px;
+    flex-shrink: 0;         /* 【关键】防止 Dock 被上面的分页容器压扁 */
+    z-index: 10;            /* 确保在最上层 */
+}
